@@ -666,12 +666,17 @@
     }
 
     // 4. AI Generator (Gemini API)
-    const GEMINI_API_KEY = ""; // ඔබේ Gemini API Key එක මෙහි ඇතුළත් කරන්න
+    let GEMINI_API_KEY = localStorage.getItem("GEMINI_API_KEY") || "";
 
-    async function callGeminiAPI(promptText) {
-      if (!GEMINI_API_KEY || GEMINI_API_KEY.trim() === "") {
-        throw new Error("GEMINI_API_KEY ඇතුළත් කර නැත.");
-      }
+async function callGeminiAPI(promptText) {
+  if (!GEMINI_API_KEY || GEMINI_API_KEY.trim() === "") {
+    const enteredKey = prompt("Gemini API Key ඇතුළත් කරන්න:");
+    if (!enteredKey || !enteredKey.trim()) {
+      throw new Error("GEMINI_API_KEY ඇතුළත් කර නැත.");
+    }
+    GEMINI_API_KEY = enteredKey.trim();
+    localStorage.setItem("GEMINI_API_KEY", GEMINI_API_KEY);
+  }
 
       const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(GEMINI_API_KEY.trim())}`;
       const res = await fetch(url, {
