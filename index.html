@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>IQ & රචනා Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: var(--tg-theme-bg-color, #f4f6f9);
+      --secondary-bg: var(--tg-theme-secondary-bg-color, #ffffff);
+      --text-color: var(--tg-theme-text-color, #1a1d21);
+      --hint-color: var(--tg-theme-hint-color, #6c757d);
+      --button-color: var(--tg-theme-button-color, #2563eb);
+      --button-text: var(--tg-theme-button-text-color, #ffffff);
+      --accent: #2563eb;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --border-color: rgba(128, 128, 128, 0.18);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Noto Sans Sinhala', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      line-height: 1.55;
+      padding-bottom: 84px;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--button-color), #1d4ed8);
+      color: var(--button-text);
+      padding: 18px 16px 16px;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .header-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .greeting {
+      font-size: 0.88rem;
+      opacity: 0.92;
+    }
+
+    main {
+      padding: 14px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .tab-section {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .tab-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background-color: var(--secondary-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .chip-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--border-color);
+      background: var(--secondary-bg);
+      color: var(--text-color);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--button-color);
+      color: var(--button-text);
+      border-color: var(--button-color);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 10px;
+      background: var(--button-color);
+      color: var(--button-text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--button-color);
+      color: var(--button-color);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      width: auto;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-color);
+      color: var(--text-color);
+      font-family: inherit;
+      font-size: 0.92rem;
+      margin-bottom: 10px;
+    }
+
+    /* IQ Quiz Styles */
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      margin-bottom: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-color);
+      color: var(--text-color);
+      font-family: inherit;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .option-btn.correct {
+      background: rgba(22, 163, 74, 0.15);
+      border-color: var(--success);
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .option-btn.wrong {
+      background: rgba(220, 38, 38, 0.15);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .explanation-box {
+      margin-top: 10px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: rgba(37, 99, 235, 0.08);
+      border-left: 3px solid var(--button-color);
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    /* Essay Styles */
+    .essay-body {
+      font-size: 0.92rem;
+      white-space: pre-line;
+      margin-top: 8px;
+      color: var(--text-color);
+    }
+
+    .essay-meta {
+      font-size: 0.78rem;
+      color: var(--hint-color);
+      margin-bottom: 6px;
+    }
+
+    /* Video Card Styles */
+    .video-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .video-thumb-wrap {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      cursor: pointer;
+    }
+
+    .video-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.9;
+    }
+
+    .play-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.28);
+    }
+
+    .play-circle {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: rgba(220, 38, 38, 0.95);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    .duration-tag {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.8);
+      color: #fff;
+      font-size: 0.74rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+    }
+
+    .modal.open {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--secondary-bg);
+      width: 100%;
+      max-width: 560px;
+      border-radius: 16px;
+      overflow: hidden;
+      padding: 14px;
+    }
+
+    .iframe-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #000;
+      margin-bottom: 10px;
+    }
+
+    .iframe-container iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--secondary-bg);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--hint-color);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .nav-item.active {
+      color: var(--button-color);
+    }
+
+    .nav-icon {
+      font-size: 1.25rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1f2937;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 200;
+      max-width: 92%;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <div class="header-title">🧠 IQ & රචනා Hub</div>
+      <div class="badge" id="scoreBadge">ලකුණු: 0</div>
+    </div>
+    <div class="greeting" id="userGreeting">ආයුබෝවන්! විභාග සඳහා සූදානම් වෙමු.</div>
+  </header>
+
+  <main>
+    <!-- TAB 1: IQ QUESTIONS -->
+    <section id="tab-iq" class="tab-section active">
+      <div class="card">
+        <div class="card-title">
+          <span>✨ AI මගින් අලුත් IQ ප්‍රශ්නයක්</span>
+        </div>
+        <select id="iqTopicSelect">
+          <option value="අංක රටා (Number Series)">අංක රටා (Number Series)</option>
+          <option value="කාලය, දුර සහ වේගය (Time & Distance)">කාලය, දුර සහ වේගය</option>
+          <option value="තර්කනය සහ ප්‍රහේලිකා (Logic Puzzles)">තර්කනය සහ ප්‍රහේලිකා</option>
+          <option value="ප්‍රතිශත සහ අනුපාත (Percentages & Ratios)">ප්‍රතිශත සහ අනුපාත</option>
+          <option value="වයස පිළිබඳ ගැටලු (Age Problems)">වයස පිළිබඳ ගැටලු</option>
+        </select>
+        <button class="btn" id="generateIqBtn" onclick="generateAiIq()">
+          🤖 අලුත් ප්‍රශ්නයක් සාදන්න (AI)
+        </button>
+      </div>
+
+      <div class="card" id="quizCard">
+        <div class="card-title">
+          <span id="qCounter">ප්‍රශ්නය 1 / 5</span>
+          <span class="badge" style="background: rgba(37,99,235,0.12); color: var(--button-color);" id="qCategory">අංක රටා</span>
+        </div>
+        <p id="questionText" style="font-weight: 600; margin-bottom: 12px;"></p>
+        <div id="optionsContainer"></div>
+        <div id="explanationBox" class="explanation-box"></div>
+        <div class="btn-row">
+          <button class="btn btn-outline btn-sm" onclick="prevQuestion()">⬅️ පෙර</button>
+          <button class="btn btn-sm" style="flex:1;" onclick="nextQuestion()">ඊළඟ ප්‍රශ්නය ➡️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ESSAYS (රචනා) -->
+    <section id="tab-essays" class="tab-section">
+      <div class="card">
+        <div class="card-title">✍️ AI රචනා රචකයා</div>
+        <input type="text" id="essayTopicInput" placeholder="මාතෘකාවක් ලියන්න (උදා: පරිසර සංරක්ෂණය, කෘත්‍රිම බුද්ධිය)..." />
+        <button class="btn" id="generateEssayBtn" onclick="generateAiEssay()">
+          ✨ AI මගින් රචනාවක් ලියන්න
+        </button>
+      </div>
+
+      <div id="aiEssayResult" class="card" style="display:none;">
+        <div class="card-title">
+          <span id="aiEssayTitle"></span>
+        </div>
+        <div class="essay-meta" id="aiEssayMeta"></div>
+        <div class="essay-body" id="aiEssayBody"></div>
+        <div class="btn-row">
+          <button class="btn btn-outline btn-sm" onclick="copyText('aiEssayBody')">📋 Copy</button>
+          <button class="btn btn-sm" onclick="shareToTelegram('aiEssayTitle', 'aiEssayBody')">📤 Share</button>
+        </div>
+      </div>
+
+      <div id="essaysList"></div>
+    </section>
+
+    <!-- TAB 3: IQ VIDEOS -->
+    <section id="tab-videos" class="tab-section">
+      <div class="chip-row" id="videoFilters">
+        <button class="chip active" onclick="filterVideos('all', this)">සියල්ල (6)</button>
+        <button class="chip" onclick="filterVideos('Short Methods', this)">Short Methods</button>
+        <button class="chip" onclick="filterVideos('Gov Exams', this)">SLAS / රජයේ විභාග</button>
+        <button class="chip" onclick="filterVideos('Model Papers', this)">Model Papers</button>
+        <button class="chip" onclick="filterVideos('Brain Teasers', this)">Brain Teasers</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">➕ ඔබේ YouTube IQ වීඩියෝවක් එක් කරන්න</div>
+        <input type="text" id="customVideoTitle" placeholder="වීඩියෝවේ නම (උදා: IQ පාඩම 01)" />
+        <input type="url" id="customVideoUrl" placeholder="YouTube Link එක Paste කරන්න..." />
+        <button class="btn btn-outline" onclick="addCustomVideo()">වීඩියෝ ලැයිස්තුවට එක් කරන්න</button>
+      </div>
+
+      <div id="videoList"></div>
+    </section>
+  </main>
+
+  <!-- VIDEO PLAYER MODAL -->
+  <div class="modal" id="videoModal" onclick="closeVideoModal(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="card-title">
+        <span id="modalVideoTitle" style="font-size:0.95rem;">වීඩියෝව</span>
+        <button class="btn btn-sm btn-outline" onclick="closeVideoModal()">✕</button>
+      </div>
+      <div class="iframe-container">
+        <iframe id="youtubePlayer" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <a id="externalYoutubeLink" href="#" target="_blank" class="btn" style="text-decoration:none;">
+        ⬇️ YouTube හි විවෘත කර Download / Save කරන්න
+      </a>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchTab('iq', this)">
+      <span class="nav-icon">🧠</span>
+      <span>IQ ප්‍රශ්න</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('essays', this)">
+      <span class="nav-icon">📝</span>
+      <span>රචනා</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('videos', this)">
+      <span class="nav-icon">🎬</span>
+      <span>IQ වීඩියෝ</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // 1. Initialize Telegram WebApp SDK
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      const user = tg.initDataUnsafe?.user;
+      if (user?.first_name) {
+        document.getElementById('userGreeting').textContent = `ආයුබෝවන් ${user.first_name}! විභාග ජයග්‍රහණයට සූදානම් වෙමු.`;
+      }
+    }
+
+    function triggerHaptic(type = 'light') {
+      if (tg?.HapticFeedback) {
+        if (type === 'success' || type === 'error') {
+          tg.HapticFeedback.notificationOccurred(type);
+        } else {
+          tg.HapticFeedback.impactOccurred(type);
+        }
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    // 2. Navigation Tabs
+    function switchTab(tabId, el) {
+      triggerHaptic('light');
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+      el.classList.add('active');
+    }
+
+    // 3. IQ Questions Data & Logic
+    const iqQuestions = [
+      {
+        category: "අංක රටා",
+        question: "පහත අංක රටාවේ මීළඟට එන සංඛ්‍යාව කුමක්ද? 2, 6, 12, 20, 30, ?",
+        options: ["38", "40", "42", "44"],
+        answer: 2,
+        explanation: "මෙහි වෙනස පිළිවෙළින් +4, +6, +8, +10 ලෙස වැඩි වේ. එබැවින් 30 + 12 = 42 වේ."
+      },
+      {
+        category: "කාලය හා දුර",
+        question: "පැයට කිලෝමීටර 60ක වේගයෙන් ගමන් කරන දුම්රියක් මිනිත්තු 20කදී ගමන් කරන දුර කොපමණද?",
+        options: ["15 km", "20 km", "25 km", "30 km"],
+        answer: 1,
+        explanation: "මිනිත්තු 60කදී 60 km ගමන් කරයි නම්, මිනිත්තු 1කදී 1 km ගමන් කරයි. මිනිත්තු 20කදී 20 km ගමන් කරයි."
+      },
+      {
+        category: "තර්කනය",
+        question: "කමල් නිමල්ට වඩා උසය. සුනිල් කමල්ට වඩා උසය. මොවුන් තිදෙනාගෙන් මිටිම පුද්ගලයා කවුද?",
+        options: ["කමල්", "නිමල්", "සුනිල්", "තීරණය කළ නොහැක"],
+        answer: 1,
+        explanation: "උස අනුව පෙළගැස්වූ විට: සුනිල් > කමල් > නිමල්. එබැවින් මිටිම පුද්ගලයා නිමල් වේ."
+      },
+      {
+        category: "ගණිතමය ගැටලු",
+        question: "පොත් 5ක මිල රුපියල් 450ක් නම්, එවැනි පොත් 8ක මිල කොපමණද?",
+        options: ["රු. 640", "රු. 700", "රු. 720", "රු. 800"],
+        answer: 2,
+        explanation: "එක් පොතක මිල = 450 ÷ 5 = රු. 90. පොත් 8ක මිල = 90 × 8 = රු. 720."
+      },
+      {
+        category: "වයස පිළිබඳ ගැටලු",
+        question: "පියාගේ වයස පුතාගේ වයස මෙන් 3 ගුණයකි. දෙදෙනාගේම වයස්වල එකතුව අවුරුදු 48ක් නම් පුතාගේ වයස කීයද?",
+        options: ["අවුරුදු 10", "අවුරුදු 12", "අවුරුදු 14", "අවුරුදු 16"],
+        answer: 1,
+        explanation: "පුතා = x, පියා = 3x. x + 3x = 48 → 4x = 48 → x = 12."
+      }
+    ];
+
+    let currentQIndex = 0;
+    let score = 0;
+    const answeredSet = new Set();
+
+    function renderQuestion() {
+      const q = iqQuestions[currentQIndex];
+      document.getElementById('qCounter').textContent = `ප්‍රශ්නය ${currentQIndex + 1} / ${iqQuestions.length}`;
+      document.getElementById('qCategory').textContent = q.category;
+      document.getElementById('questionText').textContent = q.question;
+
+      const optionsDiv = document.getElementById('optionsContainer');
+      optionsDiv.innerHTML = '';
+      const expBox = document.getElementById('explanationBox');
+      expBox.style.display = 'none';
+      expBox.textContent = `💡 පැහැදිලි කිරීම: ${q.explanation}`;
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = `${['A', 'B', 'C', 'D'][idx]}. ${opt}`;
+        btn.onclick = () => checkAnswer(idx, btn);
+        optionsDiv.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selectedIndex, btnElement) {
+      const q = iqQuestions[currentQIndex];
+      const allBtns = document.querySelectorAll('#optionsContainer .option-btn');
+      allBtns.forEach(b => b.disabled = true);
+
+      if (selectedIndex === q.answer) {
+        btnElement.classList.add('correct');
+        triggerHaptic('success');
+        if (!answeredSet.has(currentQIndex)) {
+          score += 10;
+          answeredSet.add(currentQIndex);
+          document.getElementById('scoreBadge').textContent = `ලකුණු: ${score}`;
+        }
+      } else {
+        btnElement.classList.add('wrong');
+        allBtns[q.answer].classList.add('correct');
+        triggerHaptic('error');
+      }
+      document.getElementById('explanationBox').style.display = 'block';
+    }
+
+    function nextQuestion() {
+      triggerHaptic('light');
+      currentQIndex = (currentQIndex + 1) % iqQuestions.length;
+      renderQuestion();
+    }
+
+    function prevQuestion() {
+      triggerHaptic('light');
+      currentQIndex = (currentQIndex - 1 + iqQuestions.length) % iqQuestions.length;
+      renderQuestion();
+    }
+
+    // 4. AI Generator (Gemini API)
+    const GEMINI_API_KEY = ""; // ඔබේ Gemini API Key එක මෙහි ඇතුළත් කරන්න
+
+    async function callGeminiAPI(promptText) {
+      if (!GEMINI_API_KEY || GEMINI_API_KEY.trim() === "") {
+        throw new Error("GEMINI_API_KEY ඇතුළත් කර නැත.");
+      }
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(GEMINI_API_KEY.trim())}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: promptText }] }]
+        })
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData?.error?.message || `API Error: ${res.status}`);
+      }
+
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) {
+        throw new Error("AI වෙතින් පිළිතුරක් නොලැබුණි.");
+      }
+      return text;
+    }
+
+    async function generateAiIq() {
+      const topic = document.getElementById('iqTopicSelect').value;
+      const btn = document.getElementById('generateIqBtn');
+      btn.disabled = true;
+      btn.textContent = "⏳ AI මගින් ප්‍රශ්නය සකසමින් පවතී...";
+      triggerHaptic('light');
+
+      const prompt = `Create 1 unique Sri Lankan competitive exam style IQ multiple-choice question in Sinhala on the topic: "${topic}".
+Return ONLY valid JSON with no markdown fences or extra text in this exact structure:
+{"category":"${topic}","question":"ප්‍රශ්නය සිංහලෙන්","options":["පිළිතුර 1","පිළිතුර 2","පිළිතුර 3","පිළිතුර 4"],"answer":0,"explanation":"පැහැදිලි කිරීම සිංහලෙන්"}
+Note: "answer" must be an integer index (0, 1, 2, or 3) corresponding to the correct option in "options".`;
+
+      try {
+        const rawText = await callGeminiAPI(prompt);
+        const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) {
+          throw new Error("AI response JSON format වැරදියි.");
+        }
+
+        const newQ = JSON.parse(jsonMatch[0]);
+        if (
+          !newQ.question ||
+          !Array.isArray(newQ.options) ||
+          newQ.options.length !== 4 ||
+          typeof newQ.answer !== 'number' ||
+          newQ.answer < 0 ||
+          newQ.answer > 3
+        ) {
+          throw new Error("AI ප්‍රශ්න දත්ත සම්පූර්ණ නැත.");
+        }
+
+        iqQuestions.push({
+          category: newQ.category || topic,
+          question: newQ.question,
+          options: newQ.options,
+          answer: newQ.answer,
+          explanation: newQ.explanation || "පැහැදිලි කිරීමක් සපයා නැත."
+        });
+
+        currentQIndex = iqQuestions.length - 1;
+        renderQuestion();
+        triggerHaptic('success');
+        showToast("✨ AI අලුත් IQ ප්‍රශ්නයක් සෑදුවා!");
+      } catch (err) {
+        console.error("AI IQ Error:", err);
+        triggerHaptic('error');
+        showToast(`⚠️ දෝෂයකි: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🤖 අලුත් ප්‍රශ්නයක් සාදන්න (AI)";
+      }
+    }
+
+    // 5. Essays (රචනා) Data & AI Generator
+    const sampleEssays = [
+      {
+        title: "තොරතුරු තාක්ෂණය සහ අපේ අනාගතය",
+        words: "වචන ~160",
+        body: `වර්තමාන ලෝකය වේගයෙන් ඩිජිටල්කරණය වෙමින් පවතින යුගයක තොරතුරු තාක්ෂණය මිනිස් ජීවිතයේ අත්‍යවශ්‍ය අංගයක් බවට පත්ව ඇත. අධ්‍යාපනය, සෞඛ්‍යය, බැංකු කටයුතු සහ ව්‍යාපාරික ක්ෂේත්‍රයන්හි කාර්යක්ෂමතාව ඉහළ නැංවීමට පරිගණක හා අන්තර්ජාල තාක්ෂණය විශාල දායකත්වයක් සපයයි.\n\nවිශේෂයෙන්ම කෘත්‍රිම බුද්ධිය (AI) වැනි නවීන සොයාගැනීම් නිසා සංකීර්ණ ගැටලු ඉතා කෙටි කාලයකින් විසඳා ගැනීමට හැකි වී තිබේ. කෙසේ වෙතත්, තාක්ෂණය නිවැරදිව හා සදාචාරාත්මකව භාවිතා කිරීමට අප සැමවිටම වගබලා ගත යුතුය. නිසි දැනුමෙන් සන්නද්ධව තාක්ෂණය වැළඳ ගැනීමෙන් සමෘද්ධිමත් අනාගතයක් ගොඩනගා ගත හැකිය.`
+      },
+      {
+        title: "පරිසර සංරක්ෂණය අප සැමගේ යුතුකමකි",
+        words: "වචන ~150",
+        body: `මිනිසා ඇතුළු සියලුම ජීවීන්ගේ පැවැත්ම රඳා පවතින්නේ සොබාදහම මතය. පිරිසිදු වාතය, ජලය සහ සාරවත් පස අපට ලැබෙන්නේ පරිසරයෙනි. නමුත් වර්තමානයේ සිදුවන වන විනාශය සහ ප්ලාස්ටික් භාවිතය නිසා පරිසර පද්ධතිය දැඩි තර්ජනයකට ලක්ව ඇත.\n\nදේශගුණික විපර්යාස සහ ස්වභාවික විපත් අවම කර ගැනීමට නම් අප වහාම පරිසර හිතකාමී ජීවන රටාවකට හුරු විය යුතුය. රුක් රෝපණය කිරීම, කසළ නිසි ලෙස කළමනාකරණය කිරීම සහ බලශක්තිය සුරැකීම තුළින් මතු පරපුර වෙනුවෙන් සුන්දර පරිසරයක් ඉතිරි කළ හැකිය.`
+      }
+    ];
+
+    function renderEssays() {
+      const list = document.getElementById('essaysList');
+      list.innerHTML = sampleEssays.map((e, i) => `
+        <div class="card">
+          <div class="card-title">
+            <span>📖 ${e.title}</span>
+          </div>
+          <div class="essay-meta">${e.words}</div>
+          <div class="essay-body" id="essay-body-${i}">${e.body}</div>
+          <div class="btn-row">
+            <button class="btn btn-outline btn-sm" onclick="copyText('essay-body-${i}')">📋 Copy</button>
+            <button class="btn btn-sm" onclick="shareEssayIndex(${i})">📤 Share</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function generateAiEssay() {
+      const topic = document.getElementById('essayTopicInput').value.trim();
+      if (!topic) {
+        showToast("කරුණාකර මාතෘකාවක් ඇතුළත් කරන්න.");
+        return;
+      }
+      const btn = document.getElementById('generateEssayBtn');
+      btn.disabled = true;
+      btn.textContent = "⏳ රචනාව ලියමින් පවතී...";
+      triggerHaptic('light');
+
+      const prompt = `Write a well-structured Sinhala essay (around 180-220 words, 3 paragraphs) on the topic: "${topic}". Use formal academic Sinhala suitable for Sri Lankan students. Do not use markdown symbols like ** or ##.`;
+
+      try {
+        const essayText = await callGeminiAPI(prompt);
+        displayAiEssay(topic, essayText.trim());
+        triggerHaptic('success');
+      } catch (err) {
+        console.error("AI Essay Error:", err);
+        triggerHaptic('error');
+        showToast(`⚠️ දෝෂයකි: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✨ AI මගින් රචනාවක් ලියන්න";
+      }
+    }
+
+    function displayAiEssay(title, text) {
+      document.getElementById('aiEssayTitle').textContent = `✨ ${title}`;
+      document.getElementById('aiEssayMeta').textContent = `AI මගින් සකස් කරන ලදී`;
+      document.getElementById('aiEssayBody').textContent = text;
+      document.getElementById('aiEssayResult').style.display = 'block';
+      showToast("රචනාව සූදානම්!");
+    }
+
+    function copyText(elementId) {
+      const text = document.getElementById(elementId).textContent;
+      navigator.clipboard.writeText(text);
+      triggerHaptic('success');
+      showToast("පිටපත් කර ගන්නා ලදී (Copied)!");
+    }
+
+    function shareEssayIndex(idx) {
+      const e = sampleEssays[idx];
+      const msg = `${e.title}\n\n${e.body}`;
+      if (tg) {
+        tg.openTelegramLink(`https://t.me/share/url?url=&text=${encodeURIComponent(msg)}`);
+      } else {
+        copyText(`essay-body-${idx}`);
+      }
+    }
+
+    function shareToTelegram(titleId, bodyId) {
+      const msg = `${document.getElementById(titleId).textContent}\n\n${document.getElementById(bodyId).textContent}`;
+      if (tg) {
+        tg.openTelegramLink(`https://t.me/share/url?url=&text=${encodeURIComponent(msg)}`);
+      } else {
+        copyText(bodyId);
+      }
+    }
+
+    // 6. Real Sri Lankan Sinhala IQ Videos List
+    const iqVideos = [
+      {
+        id: "Pkwj4K-qgVU",
+        title: "IQ TEST SINHALA | IQ SHORT METHODS | රජයේ තරඟ විභාග සඳහා බුද්ධි පරීක්ෂණ ගැටළු",
+        channel: "Tharanga Gamage",
+        category: "Short Methods",
+        duration: "16:03"
+      },
+      {
+        id: "0DcJgHSo0w4",
+        title: "Sinhala IQ Test | SLAS SLEAS SLTES Exams",
+        channel: "Tharanga Gamage",
+        category: "Gov Exams",
+        duration: "09:38"
+      },
+      {
+        id: "fR0AxS6IRC0",
+        title: "අමාරුම IQ ලේසිම ක්‍රමයට | Part 01 | Amarasri Herath",
+        channel: "Amarasri Herath",
+        category: "Short Methods",
+        duration: "08:25"
+      },
+      {
+        id: "lLRP9BKIVX8",
+        title: "IQ model paper (Full Walkthrough)",
+        channel: "Tharanga Gamage",
+        category: "Model Papers",
+        duration: "3:22:20"
+      },
+      {
+        id: "nyGXxJ4iFIg",
+        title: "buddhi parikshana papers in sinhala | SLAS, SLFS, MSO, Law Entrance, SLTES",
+        channel: "Wonder Of Asia",
+        category: "Gov Exams",
+        duration: "10:59"
+      },
+      {
+        id: "9IgxK6Lxi5Y",
+        title: "ඔබ කොච්චර බුද්ධිමත් ද? විනාඩි 5න් ඔබේ බුද්ධි මට්ටම බලාගමු | Brain test sinhala",
+        channel: "Sinhala Click",
+        category: "Brain Teasers",
+        duration: "04:15"
+      }
+    ];
+
+    const savedCustomVideos = JSON.parse(localStorage.getItem('customIqVideos') || '[]');
+    iqVideos.push(...savedCustomVideos);
+
+    let currentVideoFilter = 'all';
+
+    function renderVideos() {
+      const container = document.getElementById('videoList');
+      const filtered = currentVideoFilter === 'all'
+        ? iqVideos
+        : iqVideos.filter(v => v.category === currentVideoFilter);
+
+      container.innerHTML = filtered.map(v => `
+        <div class="card video-card">
+          <div class="video-thumb-wrap" onclick="openVideoModal('${v.id}', '${v.title.replace(/'/g, "\\'")}')">
+            <img src="https://img.youtube.com/vi/${v.id}/hqdefault.jpg" alt="${v.title}" loading="lazy" />
+            <div class="play-overlay">
+              <div class="play-circle">▶</div>
+            </div>
+            <span class="duration-tag">${v.duration}</span>
+          </div>
+          <div>
+            <div style="font-weight:700; font-size:0.95rem; margin-bottom:3px;">${v.title}</div>
+            <div style="font-size:0.78rem; color:var(--hint-color);">📺 ${v.channel} • ${v.category}</div>
+          </div>
+          <div class="btn-row" style="margin-top:2px;">
+            <button class="btn btn-sm" style="flex:1;" onclick="openVideoModal('${v.id}', '${v.title.replace(/'/g, "\\'")}')">▶️ නරඹන්න</button>
+            <a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" class="btn btn-outline btn-sm" style="text-decoration:none;">⬇️ YouTube / Save</a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterVideos(category, btnEl) {
+      triggerHaptic('light');
+      currentVideoFilter = category;
+      document.querySelectorAll('#videoFilters .chip').forEach(c => c.classList.remove('active'));
+      btnEl.classList.add('active');
+      renderVideos();
+    }
+
+    function extractYouTubeId(url) {
+      const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+      const match = url.match(regExp);
+      return match ? match[1] : null;
+    }
+
+    function addCustomVideo() {
+      const title = document.getElementById('customVideoTitle').value.trim();
+      const url = document.getElementById('customVideoUrl').value.trim();
+      const videoId = extractYouTubeId(url);
+
+      if (!title || !videoId) {
+        showToast("නිවැරදි වීඩියෝ නමක් සහ YouTube Link එකක් දමන්න.");
+        return;
+      }
+
+      const newVid = {
+        id: videoId,
+        title,
+        channel: "Saved Video",
+        category: "Short Methods",
+        duration: "YouTube"
+      };
+
+      iqVideos.unshift(newVid);
+      savedCustomVideos.unshift(newVid);
+      localStorage.setItem('customIqVideos', JSON.stringify(savedCustomVideos));
+
+      document.getElementById('customVideoTitle').value = '';
+      document.getElementById('customVideoUrl').value = '';
+      triggerHaptic('success');
+      showToast("වීඩියෝව සාර්ථකව එක් කරන ලදී!");
+      renderVideos();
+    }
+
+    function openVideoModal(videoId, title) {
+      triggerHaptic('medium');
+      document.getElementById('modalVideoTitle').textContent = title;
+      document.getElementById('youtubePlayer').src = `https://www.youtube.com/embed/${videoId}?autoplay=1`;
+      document.getElementById('externalYoutubeLink').href = `https://www.youtube.com/watch?v=${videoId}`;
+      document.getElementById('videoModal').classList.add('open');
+    }
+
+    function closeVideoModal() {
+      document.getElementById('youtubePlayer').src = '';
+      document.getElementById('videoModal').classList.remove('open');
+    }
+
+    // Initial Render
+    renderQuestion();
+    renderEssays();
+    renderVideos();
+  </script>
+</body>
+</html>
